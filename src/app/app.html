@@ -1,0 +1,95 @@
+<main>
+  <h1>Raport czasu pracy</h1>
+
+  <form class="card entry-form" [class.editing]="editingId()" (ngSubmit)="save()">
+    @if (editingId()) {
+      <p class="form-title">Edycja wpisu</p>
+    }
+    <div class="row">
+      <label>
+        Data
+        <input type="date" name="date" [(ngModel)]="date" required />
+      </label>
+      <label>
+        Rozpoczęcie
+        <span class="with-btn">
+          <input type="time" name="start" step="300" [(ngModel)]="start" (blur)="snap('start')" required />
+          <button type="button" class="link" (click)="setNow('start')" title="Ustaw aktualną godzinę">teraz</button>
+        </span>
+      </label>
+      <label>
+        Zakończenie
+        <span class="with-btn">
+          <input type="time" name="end" step="300" [(ngModel)]="end" (blur)="snap('end')" required />
+          <button type="button" class="link" (click)="setNow('end')" title="Ustaw aktualną godzinę">teraz</button>
+        </span>
+      </label>
+      <label>
+        Rodzaj
+        <select name="type" [(ngModel)]="type" required>
+          @for (t of types; track t) {
+            <option [value]="t">{{ t }}</option>
+          }
+        </select>
+      </label>
+    </div>
+    <label class="wide">
+      Opis
+      <input type="text" name="description" [(ngModel)]="description" placeholder="Czym się zajmowałeś?" />
+    </label>
+    <div class="buttons">
+      @if (editingId()) {
+        <button type="button" class="secondary" (click)="cancelEdit()">Anuluj</button>
+      }
+      <button type="submit" class="primary" [disabled]="saving()">
+        {{ editingId() ? 'Zapisz zmiany' : 'Dodaj wpis' }}
+      </button>
+    </div>
+  </form>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  @if (days().length === 0) {
+    <p class="empty">Brak wpisów.</p>
+  } @else {
+    <p class="grand-total">Łącznie: <strong>{{ formatDuration(grandTotal()) }}</strong></p>
+
+    @for (day of days(); track day.date) {
+      <section class="card day">
+        <header>
+          <h2>{{ formatDate(day.date) }}</h2>
+          <span class="total">{{ formatDuration(day.totalMinutes) }}</span>
+        </header>
+        <table>
+          <thead>
+            <tr>
+              <th>Od</th>
+              <th>Do</th>
+              <th>Rodzaj</th>
+              <th>Opis</th>
+              <th class="num">Czas</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of day.entries; track e.id) {
+              <tr [class.editing-row]="e.id === editingId()">
+                <td>{{ e.start }}</td>
+                <td>{{ e.end }}</td>
+                <td><span class="badge" [attr.data-type]="e.type ?? 'inne'">{{ e.type ?? 'inne' }}</span></td>
+                <td class="desc">{{ e.description }}</td>
+                <td class="num">{{ formatDuration(e.minutes) }}</td>
+                <td class="actions">
+                  <button type="button" class="link" (click)="edit(e)">edytuj</button>
+                  <button type="button" class="link danger" (click)="remove(e)">usuń</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+  }
+</main>
