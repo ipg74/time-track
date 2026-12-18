@@ -1,18 +1,13 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import {
-  EntriesService,
-  TimeEntry,
-  TimeEntryInput,
-  WORK_TYPES,
-  WorkType,
-} from './entries.service';
+import { EntriesService, TimeEntry, TimeEntryInput, WORK_TYPES, WorkType } from './entries.service';
 
 interface DayGroup {
   date: string;
   entries: (TimeEntry & { minutes: number })[];
   totalMinutes: number;
+  programmingMinutes: number;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -28,10 +23,7 @@ const MAX_MINUTES = 24 * 60 - STEP_MINUTES; // 23:55
 /** Zaokrągla godzinę HH:mm do najbliższej pełnej wielokrotności 5 minut. */
 function roundTime(time: string): string {
   if (!time) return time;
-  const rounded = Math.min(
-    Math.round(toMinutes(time) / STEP_MINUTES) * STEP_MINUTES,
-    MAX_MINUTES,
-  );
+  const rounded = Math.min(Math.round(toMinutes(time) / STEP_MINUTES) * STEP_MINUTES, MAX_MINUTES);
   return `${pad(Math.floor(rounded / 60))}:${pad(rounded % 60)}`;
 }
 
@@ -74,11 +66,12 @@ export class App implements OnInit {
       const minutes = toMinutes(e.end) - toMinutes(e.start);
       let group = map.get(e.date);
       if (!group) {
-        group = { date: e.date, entries: [], totalMinutes: 0 };
+        group = { date: e.date, entries: [], totalMinutes: 0, programmingMinutes: 0 };
         map.set(e.date, group);
       }
       group.entries.push({ ...e, minutes });
       group.totalMinutes += minutes;
+      if (e.type === 'programowanie') group.programmingMinutes += minutes;
     }
     const groups = [...map.values()].sort((a, b) => b.date.localeCompare(a.date));
     groups.forEach((g) => g.entries.sort((a, b) => a.start.localeCompare(b.start)));
@@ -191,11 +184,11 @@ export class App implements OnInit {
   }
 
   protected entriesLabel(count: number): string {
-    if (count === 1) return "1 wpis";
+    if (count === 1) return '1 wpis';
     const lastDigit = count % 10;
     const lastTwo = count % 100;
     const few = lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14);
-    return `${count} ${few ? "wpisy" : "wpisów"}`;
+    return `${count} ${few ? 'wpisy' : 'wpisów'}`;
   }
 
   protected setNow(field: 'start' | 'end'): void {

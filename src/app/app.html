@@ -93,7 +93,14 @@
           <header>
             <h2>{{ formatDate(day.date) }} <span class="today-badge">dziś</span></h2>
             <span class="meta">{{ entriesLabel(day.entries.length) }}</span>
-            <span class="total">{{ formatDuration(day.totalMinutes) }}</span>
+            <span class="sums">
+              <span class="prog" title="Czas na programowanie"
+                >programowanie {{ formatDuration(day.programmingMinutes) }}</span
+              >
+              <span class="total" title="Czas całkowity"
+                >razem {{ formatDuration(day.totalMinutes) }}</span
+              >
+            </span>
           </header>
         } @else {
           <button
@@ -106,7 +113,14 @@
             <span class="chevron" aria-hidden="true">▸</span>
             <span class="day-title">{{ formatDate(day.date) }}</span>
             <span class="meta">{{ entriesLabel(day.entries.length) }}</span>
-            <span class="total">{{ formatDuration(day.totalMinutes) }}</span>
+            <span class="sums">
+              <span class="prog" title="Czas na programowanie"
+                >programowanie {{ formatDuration(day.programmingMinutes) }}</span
+              >
+              <span class="total" title="Czas całkowity"
+                >razem {{ formatDuration(day.totalMinutes) }}</span
+              >
+            </span>
           </button>
         }
         @if (expanded) {

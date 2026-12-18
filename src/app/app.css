@@ -259,3 +259,26 @@ tr.editing-row td {
   font-size: 1.05rem;
   font-weight: 600;
 }
+
+.sums {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sums .prog {
+  font-size: 0.85rem;
+  color: #1d4ed8;
+  background: #e0ecff;
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+}
+
+@media (max-width: 600px) {
+  .day header,
+  .day-toggle {
+    flex-wrap: wrap;
+  }
+}
