@@ -13,15 +13,38 @@
       <label>
         Rozpoczęcie
         <span class="with-btn">
-          <input type="time" name="start" step="300" [(ngModel)]="start" (blur)="snap('start')" required />
-          <button type="button" class="link" (click)="setNow('start')" title="Ustaw aktualną godzinę">teraz</button>
+          <input
+            type="time"
+            name="start"
+            step="300"
+            [(ngModel)]="start"
+            (blur)="snap('start')"
+            required
+          />
+          <button
+            type="button"
+            class="link"
+            (click)="setNow('start')"
+            title="Ustaw aktualną godzinę"
+          >
+            teraz
+          </button>
         </span>
       </label>
       <label>
         Zakończenie
         <span class="with-btn">
-          <input type="time" name="end" step="300" [(ngModel)]="end" (blur)="snap('end')" required />
-          <button type="button" class="link" (click)="setNow('end')" title="Ustaw aktualną godzinę">teraz</button>
+          <input
+            type="time"
+            name="end"
+            step="300"
+            [(ngModel)]="end"
+            (blur)="snap('end')"
+            required
+          />
+          <button type="button" class="link" (click)="setNow('end')" title="Ustaw aktualną godzinę">
+            teraz
+          </button>
         </span>
       </label>
       <label>
@@ -35,7 +58,12 @@
     </div>
     <label class="wide">
       Opis
-      <input type="text" name="description" [(ngModel)]="description" placeholder="Czym się zajmowałeś?" />
+      <input
+        type="text"
+        name="description"
+        [(ngModel)]="description"
+        placeholder="Czym się zajmowałeś?"
+      />
     </label>
     <div class="buttons">
       @if (editingId()) {
@@ -54,41 +82,66 @@
   @if (days().length === 0) {
     <p class="empty">Brak wpisów.</p>
   } @else {
-    <p class="grand-total">Łącznie: <strong>{{ formatDuration(grandTotal()) }}</strong></p>
+    <p class="grand-total">
+      Łącznie: <strong>{{ formatDuration(grandTotal()) }}</strong>
+    </p>
 
     @for (day of days(); track day.date) {
-      <section class="card day">
-        <header>
-          <h2>{{ formatDate(day.date) }}</h2>
-          <span class="total">{{ formatDuration(day.totalMinutes) }}</span>
-        </header>
-        <table>
-          <thead>
-            <tr>
-              <th>Od</th>
-              <th>Do</th>
-              <th>Rodzaj</th>
-              <th>Opis</th>
-              <th class="num">Czas</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (e of day.entries; track e.id) {
-              <tr [class.editing-row]="e.id === editingId()">
-                <td>{{ e.start }}</td>
-                <td>{{ e.end }}</td>
-                <td><span class="badge" [attr.data-type]="e.type ?? 'inne'">{{ e.type ?? 'inne' }}</span></td>
-                <td class="desc">{{ e.description }}</td>
-                <td class="num">{{ formatDuration(e.minutes) }}</td>
-                <td class="actions">
-                  <button type="button" class="link" (click)="edit(e)">edytuj</button>
-                  <button type="button" class="link danger" (click)="remove(e)">usuń</button>
-                </td>
+      @let expanded = isExpanded(day.date);
+      <section class="card day" [class.collapsed]="!expanded">
+        @if (isToday(day.date)) {
+          <header>
+            <h2>{{ formatDate(day.date) }} <span class="today-badge">dziś</span></h2>
+            <span class="meta">{{ entriesLabel(day.entries.length) }}</span>
+            <span class="total">{{ formatDuration(day.totalMinutes) }}</span>
+          </header>
+        } @else {
+          <button
+            type="button"
+            class="day-toggle"
+            [attr.aria-expanded]="expanded"
+            (click)="toggleDay(day.date)"
+            [title]="expanded ? 'Zwiń szczegóły' : 'Pokaż szczegóły'"
+          >
+            <span class="chevron" aria-hidden="true">▸</span>
+            <span class="day-title">{{ formatDate(day.date) }}</span>
+            <span class="meta">{{ entriesLabel(day.entries.length) }}</span>
+            <span class="total">{{ formatDuration(day.totalMinutes) }}</span>
+          </button>
+        }
+        @if (expanded) {
+          <table>
+            <thead>
+              <tr>
+                <th>Od</th>
+                <th>Do</th>
+                <th>Rodzaj</th>
+                <th>Opis</th>
+                <th class="num">Czas</th>
+                <th></th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (e of day.entries; track e.id) {
+                <tr [class.editing-row]="e.id === editingId()">
+                  <td>{{ e.start }}</td>
+                  <td>{{ e.end }}</td>
+                  <td>
+                    <span class="badge" [attr.data-type]="e.type ?? 'inne'">{{
+                      e.type ?? 'inne'
+                    }}</span>
+                  </td>
+                  <td class="desc">{{ e.description }}</td>
+                  <td class="num">{{ formatDuration(e.minutes) }}</td>
+                  <td class="actions">
+                    <button type="button" class="link" (click)="edit(e)">edytuj</button>
+                    <button type="button" class="link danger" (click)="remove(e)">usuń</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
       </section>
     }
   }

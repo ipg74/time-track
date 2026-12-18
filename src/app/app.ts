@@ -59,6 +59,8 @@ export class App implements OnInit {
   protected readonly saving = signal(false);
   protected readonly editingId = signal<string | null>(null);
   protected readonly types = WORK_TYPES;
+  /** Poprzednie dni rozwinięte ręcznie przez użytkownika. */
+  protected readonly expandedDays = signal<ReadonlySet<string>>(new Set());
 
   protected date = today();
   protected start = nowTime();
@@ -127,6 +129,7 @@ export class App implements OnInit {
           id ? list.map((e) => (e.id === id ? saved : e)) : [...list, saved],
         );
         this.saving.set(false);
+        this.expand(saved.date); // pokaż wpis, nawet jeśli dotyczy poprzedniego dnia
         this.resetForm();
       },
       error: (err) => {
@@ -161,6 +164,38 @@ export class App implements OnInit {
       },
       error: (err) => this.handleError(err),
     });
+  }
+
+  protected isToday(date: string): boolean {
+    return date === today();
+  }
+
+  /** Bieżący dzień zawsze pokazuje szczegóły; poprzednie tylko po rozwinięciu. */
+  protected isExpanded(date: string): boolean {
+    return this.isToday(date) || this.expandedDays().has(date);
+  }
+
+  protected toggleDay(date: string): void {
+    if (this.isToday(date)) return;
+    this.expandedDays.update((set) => {
+      const next = new Set(set);
+      if (next.has(date)) next.delete(date);
+      else next.add(date);
+      return next;
+    });
+  }
+
+  private expand(date: string): void {
+    if (this.isToday(date) || this.expandedDays().has(date)) return;
+    this.expandedDays.update((set) => new Set(set).add(date));
+  }
+
+  protected entriesLabel(count: number): string {
+    if (count === 1) return "1 wpis";
+    const lastDigit = count % 10;
+    const lastTwo = count % 100;
+    const few = lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14);
+    return `${count} ${few ? "wpisy" : "wpisów"}`;
   }
 
   protected setNow(field: 'start' | 'end'): void {

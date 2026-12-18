@@ -174,5 +174,13 @@
     "end": "07:35",
     "type": "organizacja",
     "description": ""
+  },
+  {
+    "id": "e509aedc-a49e-4836-b08d-f1f584ba322a",
+    "date": "2026-12-16",
+    "start": "07:00",
+    "end": "15:00",
+    "type": "inne",
+    "description": "URLOP"
   }
 ]

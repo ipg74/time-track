@@ -124,14 +124,66 @@ button.link.danger {
   color: #444;
 }
 
-.day header {
+.day header,
+.day-toggle {
   display: flex;
-  justify-content: space-between;
   align-items: baseline;
+  gap: 0.75rem;
   margin-bottom: 0.5rem;
 }
 
-.day h2 {
+.day.collapsed {
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+
+.day.collapsed .day-toggle {
+  margin-bottom: 0;
+}
+
+.day-toggle {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+}
+
+.day-toggle:hover .day-title {
+  color: #2563eb;
+}
+
+.chevron {
+  display: inline-block;
+  width: 1rem;
+  color: #888;
+  transition: transform 0.15s;
+}
+
+.day-toggle[aria-expanded="true"] .chevron {
+  transform: rotate(90deg);
+}
+
+.day .meta {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: #777;
+}
+
+.today-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  background: #2563eb;
+  color: #fff;
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  vertical-align: middle;
+}
+
+.day h2,
+.day-title {
   font-size: 1.05rem;
   margin: 0;
   text-transform: capitalize;
@@ -202,3 +254,8 @@ tr.editing-row td {
 .badge[data-type="programowanie"] { background: #e0ecff; color: #1d4ed8; }
 .badge[data-type="spotkanie"] { background: #fdeccf; color: #9a5b00; }
 .badge[data-type="organizacja"] { background: #dcf5e4; color: #1d7a3f; }
+
+.day-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
