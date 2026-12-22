@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-export const WORK_TYPES = ['programowanie', 'spotkanie', 'organizacja', 'inne'] as const;
+export const WORK_TYPES = ['programowanie', 'spotkanie', 'organizacja', 'urlop', 'inne'] as const;
 export type WorkType = (typeof WORK_TYPES)[number];
 
 export interface TimeEntry {

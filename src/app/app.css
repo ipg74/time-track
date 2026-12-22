@@ -254,6 +254,7 @@ tr.editing-row td {
 .badge[data-type="programowanie"] { background: #e0ecff; color: #1d4ed8; }
 .badge[data-type="spotkanie"] { background: #fdeccf; color: #9a5b00; }
 .badge[data-type="organizacja"] { background: #dcf5e4; color: #1d7a3f; }
+.badge[data-type="urlop"] { background: #f3e3fb; color: #7e22ce; }
 
 .day-title {
   font-size: 1.05rem;
@@ -281,4 +282,80 @@ tr.editing-row td {
   .day-toggle {
     flex-wrap: wrap;
   }
+}
+
+.month-summary {
+  margin-top: 1.75rem;
+  background: #f8faff;
+  border-color: #c9d8f8;
+}
+
+.month-summary:first-of-type {
+  margin-top: 0;
+}
+
+.month-summary header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.month-summary h2 {
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+}
+
+.stats div {
+  background: #fff;
+  border: 1px solid #e2e5ea;
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+}
+
+.stats dt {
+  font-size: 0.75rem;
+  color: #777;
+}
+
+.stats dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats .highlight dd {
+  color: #1d4ed8;
+}
+
+.progress {
+  height: 6px;
+  background: #e5e7eb;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+
+.progress-bar {
+  height: 100%;
+  background: #2563eb;
+}
+
+.by-type {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
 }

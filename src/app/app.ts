@@ -10,6 +10,17 @@ interface DayGroup {
   programmingMinutes: number;
 }
 
+interface MonthGroup {
+  key: string; // YYYY-MM
+  days: DayGroup[];
+  reportedDays: number;
+  totalMinutes: number;
+  programmingMinutes: number;
+  programmingPercent: number;
+  averageMinutesPerDay: number;
+  byType: { type: WorkType; minutes: number }[];
+}
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 function today(): string {
@@ -76,6 +87,40 @@ export class App implements OnInit {
     const groups = [...map.values()].sort((a, b) => b.date.localeCompare(a.date));
     groups.forEach((g) => g.entries.sort((a, b) => a.start.localeCompare(b.start)));
     return groups;
+  });
+
+  /** Dni pogrupowane po miesiącach (od najnowszego) wraz z podsumowaniem miesiąca. */
+  protected readonly months = computed<MonthGroup[]>(() => {
+    const map = new Map<string, DayGroup[]>();
+    for (const day of this.days()) {
+      const key = day.date.slice(0, 7);
+      const list = map.get(key);
+      if (list) list.push(day);
+      else map.set(key, [day]);
+    }
+    return [...map.entries()].map(([key, days]) => {
+      const totalMinutes = days.reduce((s, d) => s + d.totalMinutes, 0);
+      const programmingMinutes = days.reduce((s, d) => s + d.programmingMinutes, 0);
+      const byType = WORK_TYPES.map((type) => ({
+        type,
+        minutes: days
+          .flatMap((d) => d.entries)
+          .filter((e) => (e.type ?? 'inne') === type)
+          .reduce((s, e) => s + e.minutes, 0),
+      }));
+      return {
+        key,
+        days,
+        reportedDays: days.length,
+        totalMinutes,
+        programmingMinutes,
+        programmingPercent: totalMinutes
+          ? Math.round((programmingMinutes / totalMinutes) * 100)
+          : 0,
+        averageMinutesPerDay: days.length ? Math.round(totalMinutes / days.length) : 0,
+        byType,
+      };
+    });
   });
 
   protected readonly grandTotal = computed(() =>
@@ -157,6 +202,18 @@ export class App implements OnInit {
       },
       error: (err) => this.handleError(err),
     });
+  }
+
+  protected formatMonth(key: string): string {
+    const [year, month] = key.split('-').map(Number);
+    return new Date(year, month - 1, 1).toLocaleDateString('pl-PL', {
+      month: 'long',
+      year: 'numeric',
+    });
+  }
+
+  protected isCurrentMonth(key: string): boolean {
+    return key === today().slice(0, 7);
   }
 
   protected isToday(date: string): boolean {

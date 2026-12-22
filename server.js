@@ -47,7 +47,7 @@ function readBody(req) {
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5][05]$/; // tylko pełne 5 minut
 
-const TYPES = ['programowanie', 'spotkanie', 'organizacja', 'inne'];
+const TYPES = ['programowanie', 'spotkanie', 'organizacja', 'urlop', 'inne'];
 
 function validate(e) {
   if (!DATE_RE.test(e.date ?? '')) return 'Nieprawidłowa data';

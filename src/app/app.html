@@ -86,77 +86,121 @@
       Łącznie: <strong>{{ formatDuration(grandTotal()) }}</strong>
     </p>
 
-    @for (day of days(); track day.date) {
-      @let expanded = isExpanded(day.date);
-      <section class="card day" [class.collapsed]="!expanded">
-        @if (isToday(day.date)) {
-          <header>
-            <h2>{{ formatDate(day.date) }} <span class="today-badge">dziś</span></h2>
-            <span class="meta">{{ entriesLabel(day.entries.length) }}</span>
-            <span class="sums">
-              <span class="prog" title="Czas na programowanie"
-                >programowanie {{ formatDuration(day.programmingMinutes) }}</span
-              >
-              <span class="total" title="Czas całkowity"
-                >razem {{ formatDuration(day.totalMinutes) }}</span
-              >
-            </span>
-          </header>
-        } @else {
-          <button
-            type="button"
-            class="day-toggle"
-            [attr.aria-expanded]="expanded"
-            (click)="toggleDay(day.date)"
-            [title]="expanded ? 'Zwiń szczegóły' : 'Pokaż szczegóły'"
-          >
-            <span class="chevron" aria-hidden="true">▸</span>
-            <span class="day-title">{{ formatDate(day.date) }}</span>
-            <span class="meta">{{ entriesLabel(day.entries.length) }}</span>
-            <span class="sums">
-              <span class="prog" title="Czas na programowanie"
-                >programowanie {{ formatDuration(day.programmingMinutes) }}</span
-              >
-              <span class="total" title="Czas całkowity"
-                >razem {{ formatDuration(day.totalMinutes) }}</span
-              >
-            </span>
-          </button>
-        }
-        @if (expanded) {
-          <table>
-            <thead>
-              <tr>
-                <th>Od</th>
-                <th>Do</th>
-                <th>Rodzaj</th>
-                <th>Opis</th>
-                <th class="num">Czas</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (e of day.entries; track e.id) {
-                <tr [class.editing-row]="e.id === editingId()">
-                  <td>{{ e.start }}</td>
-                  <td>{{ e.end }}</td>
-                  <td>
-                    <span class="badge" [attr.data-type]="e.type ?? 'inne'">{{
-                      e.type ?? 'inne'
-                    }}</span>
-                  </td>
-                  <td class="desc">{{ e.description }}</td>
-                  <td class="num">{{ formatDuration(e.minutes) }}</td>
-                  <td class="actions">
-                    <button type="button" class="link" (click)="edit(e)">edytuj</button>
-                    <button type="button" class="link danger" (click)="remove(e)">usuń</button>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        }
+    @for (month of months(); track month.key) {
+      <section class="card month-summary">
+        <header>
+          <h2>Podsumowanie: {{ formatMonth(month.key) }}</h2>
+          @if (isCurrentMonth(month.key)) {
+            <span class="today-badge">bieżący</span>
+          }
+        </header>
+        <dl class="stats">
+          <div>
+            <dt>Dni robocze (raportowane)</dt>
+            <dd>{{ month.reportedDays }}</dd>
+          </div>
+          <div>
+            <dt>Godziny razem</dt>
+            <dd>{{ formatDuration(month.totalMinutes) }}</dd>
+          </div>
+          <div class="highlight">
+            <dt>Programowanie</dt>
+            <dd>{{ formatDuration(month.programmingMinutes) }}</dd>
+          </div>
+          <div class="highlight">
+            <dt>% programowania</dt>
+            <dd>{{ month.programmingPercent }}%</dd>
+          </div>
+          <div>
+            <dt>Średnio na dzień</dt>
+            <dd>{{ formatDuration(month.averageMinutesPerDay) }}</dd>
+          </div>
+        </dl>
+        <div class="progress" title="Udział programowania w czasie całkowitym">
+          <div class="progress-bar" [style.width.%]="month.programmingPercent"></div>
+        </div>
+        <ul class="by-type">
+          @for (t of month.byType; track t.type) {
+            <li>
+              <span class="badge" [attr.data-type]="t.type">{{ t.type }}</span>
+              {{ formatDuration(t.minutes) }}
+            </li>
+          }
+        </ul>
       </section>
+
+      @for (day of month.days; track day.date) {
+        @let expanded = isExpanded(day.date);
+        <section class="card day" [class.collapsed]="!expanded">
+          @if (isToday(day.date)) {
+            <header>
+              <h2>{{ formatDate(day.date) }} <span class="today-badge">dziś</span></h2>
+              <span class="meta">{{ entriesLabel(day.entries.length) }}</span>
+              <span class="sums">
+                <span class="prog" title="Czas na programowanie"
+                  >programowanie {{ formatDuration(day.programmingMinutes) }}</span
+                >
+                <span class="total" title="Czas całkowity"
+                  >razem {{ formatDuration(day.totalMinutes) }}</span
+                >
+              </span>
+            </header>
+          } @else {
+            <button
+              type="button"
+              class="day-toggle"
+              [attr.aria-expanded]="expanded"
+              (click)="toggleDay(day.date)"
+              [title]="expanded ? 'Zwiń szczegóły' : 'Pokaż szczegóły'"
+            >
+              <span class="chevron" aria-hidden="true">▸</span>
+              <span class="day-title">{{ formatDate(day.date) }}</span>
+              <span class="meta">{{ entriesLabel(day.entries.length) }}</span>
+              <span class="sums">
+                <span class="prog" title="Czas na programowanie"
+                  >programowanie {{ formatDuration(day.programmingMinutes) }}</span
+                >
+                <span class="total" title="Czas całkowity"
+                  >razem {{ formatDuration(day.totalMinutes) }}</span
+                >
+              </span>
+            </button>
+          }
+          @if (expanded) {
+            <table>
+              <thead>
+                <tr>
+                  <th>Od</th>
+                  <th>Do</th>
+                  <th>Rodzaj</th>
+                  <th>Opis</th>
+                  <th class="num">Czas</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (e of day.entries; track e.id) {
+                  <tr [class.editing-row]="e.id === editingId()">
+                    <td>{{ e.start }}</td>
+                    <td>{{ e.end }}</td>
+                    <td>
+                      <span class="badge" [attr.data-type]="e.type ?? 'inne'">{{
+                        e.type ?? 'inne'
+                      }}</span>
+                    </td>
+                    <td class="desc">{{ e.description }}</td>
+                    <td class="num">{{ formatDuration(e.minutes) }}</td>
+                    <td class="actions">
+                      <button type="button" class="link" (click)="edit(e)">edytuj</button>
+                      <button type="button" class="link danger" (click)="remove(e)">usuń</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </section>
+      }
     }
   }
 </main>
